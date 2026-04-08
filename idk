@@ -1,0 +1,36 @@
+import requests
+import time
+
+WEBHOOK = "https://discord.com/api/webhooks/1491529995376529479/qOnNVFI6H7qFjFFxpoVMARZd_kUKVMOfWvYC4Xg98JxSOy1KorVFBUq5PgiKBjCIm8r7"
+USERNAME = "Nismo"
+
+seen = set()
+
+def send(title, link):
+    requests.post(WEBHOOK, json={
+        "embeds": [{
+            "title": "🚨 Новый скрипт",
+            "description": f"{title}\n{link}",
+            "color": 5814783
+        }]
+    })
+
+def get_scripts():
+    try:
+        r = requests.get(f"https://scriptblox.com/api/user/{USERNAME}")
+        return r.json().get("scripts", [])
+    except:
+        return []
+
+print("Bot started")
+
+for s in get_scripts():
+    seen.add(s.get("_id"))
+
+while True:
+    for s in get_scripts():
+        if s["_id"] not in seen:
+            seen.add(s["_id"])
+            send(s["title"], f"https://scriptblox.com/script/{s['slug']}")
+            print("New:", s["title"])
+    time.sleep(60)
